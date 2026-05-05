@@ -1,0 +1,173 @@
+#include <stdio.h>
+#include <string.h>
+
+#define MAX 100
+
+struct Produto {
+    int codigo;
+    char nome[50];
+    float valorUnitario;
+    int estoque;
+};
+
+struct Venda {
+    int codigoProduto;
+    int quantidade;
+    float valorTotal;
+};
+
+struct Produto produtos[MAX];
+struct Venda vendas[MAX];
+
+int totalProdutos = 0;
+int totalVendas = 0;
+
+void cadastrarProduto() {
+    if (totalProdutos >= MAX) {
+        printf("Limite atingido\n");
+        return;
+    }
+
+    printf("Codigo: ");
+    scanf("%d", &produtos[totalProdutos].codigo);
+
+    printf("Nome: ");
+    scanf(" %[^\n]", produtos[totalProdutos].nome);
+
+    do {
+        printf("Valor: ");
+        scanf("%f", &produtos[totalProdutos].valorUnitario);
+
+        if (produtos[totalProdutos].valorUnitario <= 0) {
+            printf("Valor invalido\n");
+        }
+    } while (produtos[totalProdutos].valorUnitario <= 0);
+
+    do {
+        printf("Estoque: ");
+        scanf("%d", &produtos[totalProdutos].estoque);
+
+        if (produtos[totalProdutos].estoque < 0) {
+            printf("Estoque invalido\n");
+        }
+    } while (produtos[totalProdutos].estoque < 0);
+
+    totalProdutos++;
+    printf("Cadastrado\n");
+}
+
+void listarProdutos() {
+    if (totalProdutos == 0) {
+        printf("Nenhum produto\n");
+        return;
+    }
+
+    int i;
+    for (i = 0; i < totalProdutos; i++) {
+        printf("\nCodigo: %d\n", produtos[i].codigo);
+        printf("Nome: %s\n", produtos[i].nome);
+        printf("Valor: %.2f\n", produtos[i].valorUnitario);
+        printf("Estoque: %d\n", produtos[i].estoque);
+    }
+}
+
+void venderProduto() {
+    if (totalProdutos == 0) {
+        printf("Sem produtos\n");
+        return;
+    }
+
+    int codigo, quantidade;
+    int encontrado = 0;
+
+    printf("Codigo: ");
+    scanf("%d", &codigo);
+
+    int i;
+    for (i = 0; i < totalProdutos; i++) {
+        if (produtos[i].codigo == codigo) {
+            encontrado = 1;
+
+            printf("Quantidade: ");
+            scanf("%d", &quantidade);
+
+            if (quantidade <= 0) {
+                printf("Quantidade invalida\n");
+                return;
+            }
+
+            if (quantidade > produtos[i].estoque) {
+                printf("Sem estoque\n");
+                return;
+            }
+
+            produtos[i].estoque -= quantidade;
+
+            vendas[totalVendas].codigoProduto = codigo;
+            vendas[totalVendas].quantidade = quantidade;
+            vendas[totalVendas].valorTotal = quantidade * produtos[i].valorUnitario;
+
+            totalVendas++;
+
+            printf("Venda feita. Total: %.2f\n", vendas[totalVendas - 1].valorTotal);
+            break;
+        }
+    }
+
+    if (encontrado == 0) {
+        printf("Nao encontrado\n");
+    }
+}
+
+void listarVendas() {
+    if (totalVendas == 0) {
+        printf("Nenhuma venda\n");
+        return;
+    }
+
+    int i;
+    for (i = 0; i < totalVendas; i++) {
+        printf("\nProduto: %d\n", vendas[i].codigoProduto);
+        printf("Quantidade: %d\n", vendas[i].quantidade);
+        printf("Total: %.2f\n", vendas[i].valorTotal);
+    }
+}
+
+int main() {
+    int op;
+
+    do {
+        printf("\n===== MENU =====\n");
+        printf("1 - Cadastrar produto\n");
+        printf("2 - Listar produtos\n");
+        printf("3 - Vender produto\n");
+        printf("4 - Listar vendas\n");
+        printf("5 - Sair\n");
+
+        printf("Opcao: ");
+        scanf("%d", &op);
+
+        switch (op) {
+            case 1:
+                cadastrarProduto();
+                break;
+            case 2:
+                listarProdutos();
+                break;
+            case 3:
+                venderProduto();
+                break;
+            case 4:
+                listarVendas();
+                break;
+            case 5:
+                printf("Saindo...\n");
+                break;
+            default:
+                printf("Opcao invalida\n");
+        }
+
+    } while (op != 5);
+
+    return 0;
+}
